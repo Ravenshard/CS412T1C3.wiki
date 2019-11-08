@@ -23,7 +23,7 @@ The CV Camera should be clipped onto the top platform of the Kobuki Turtlebot.  
 
 # 3. Execution
 ***
-You will need at least seven terminals to run the program. There are three more optional programs you can run. Here are the three commands you will definitely have to run. 
+You will need at least seven terminals to run the program. There are two more optional programs you can run. Here are the seven commands you will definitely have to run. 
 
 `roslaunch turtlebot_bringup minimal.launch --screen`
 
