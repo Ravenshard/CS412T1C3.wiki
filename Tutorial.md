@@ -73,7 +73,7 @@ DONE, DONE1, DONE2, DONE3 and DONE4 states are used for ending the program when 
 # 5. Code
 
 ## 5.1 Box State
-Here is a one box state from EVENT_FOUR. Each box class/state has very similar code.
+Here is a one box state from EVENT_FOUR. Each box class/state has very similar code. The comments describe the class. The comments are not in the source code however.
 ```python3
 class Box1(smach.State):
     def __init__(self, callbacks):
@@ -121,4 +121,138 @@ class Box1(smach.State):
         else:
             # else go to the next box brute force style
             return 'box2'
+```
+
+## 5.1 Callbacks class
+Here the class that is used by every state. One instance is created and passed to every state in the beginning. This class only has methods that are called only with a callback. The states just use the instance variables. The comments describe the class. The comments are not in the source code however.
+```python3
+class Callbacks:
+    def __init__(self):
+        # Generally all instance variables are used by the states
+        self.bridge = cv_bridge.CvBridge()
+        self.Kp = 1.0/200.0
+        self.Ki = 1.0/200.0
+        self.Kd = 1.0/200.0
+        self.prev_error = None
+        self.past_error = []
+
+        self.twist = Twist()
+
+        self.red_mask = None  # Gotten with secondary camera
+        self.white_mask = None  # Gotten with secondary camera
+        self.symbol_red_mask = None  # Gotten with Main camera
+        self.symbol_green_mask = None  # Gotten with Main
+
+        self.main_h = None
+        self.main_w = None
+        self.main_d = None
+
+        self.secondary_h = None
+        self.secondary_w = None
+        self.secondary_d = None
+
+        self.pose = None
+        self.heading = None
+
+        self.target_box = 1
+        self.tag_visible = False
+        self.stopWaiting = False
+
+    # Handle the odometry the robot gives
+    def odometry_callback(self, msg):
+        self.pose = msg.pose.pose.position
+        yaw = euler_from_quaternion([
+            msg.pose.pose.orientation.x,
+            msg.pose.pose.orientation.y,
+            msg.pose.pose.orientation.z,
+            msg.pose.pose.orientation.w
+        ])[2]
+        self.heading = (yaw + math.pi) * (180 / math.pi)
+        return
+
+    # Handle the button and trigger presses
+    def controller_callback(self, msg):
+        # These two if statements are responsible for getting the robot out of the initial WAIT state after starting
+        if msg.buttons[6] == 1:
+            self.stopWaiting = False
+        elif msg.buttons[7] == 1:
+            self.stopWaiting = True
+
+        # The if statements below are used to set the parking spot for EVENT_FOUR
+        elif msg.buttons[2] == 1:
+            self.target_box = 2
+        elif msg.buttons[3] == 1:
+            self.target_box = 3
+        elif msg.buttons[0] == 1:
+            self.target_box = 4
+        elif msg.axes[0] == 1:
+            self.target_box = 5
+        elif msg.axes[1] == -1:
+            self.target_box = 6
+        elif msg.axes[0] == -1:
+            self.target_box = 7
+        elif msg.axes[1] == 1:
+            self.target_box = 8
+    
+    # Handle the qr-codes/markers detected
+    def marker_callback(self, msg):
+        valid_marker_ids = range(1, 11)
+        if len(msg.markers) > 0:
+            for marker in msg.markers:
+                if marker.id in valid_marker_ids:
+                    self.tag_visible = True
+                    return
+        self.tag_visible = False
+    
+    # Handle the images coming from the main camera
+    def main_image_callback(self, msg):
+        image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+        self.main_h, self.main_w, self.main_d = image.shape
+
+        upper_red_a = numpy.array([20, 255, 255])
+        lower_red_a = numpy.array([0, 200, 60])
+        red_mask_a = cv2.inRange(hsv, lower_red_a, upper_red_a)
+
+        upper_red_b = numpy.array([255, 255, 255])
+        lower_red_b = numpy.array([150, 200, 60])
+        red_mask_b = cv2.inRange(hsv, lower_red_b, upper_red_b)
+
+        self.symbol_red_mask = cv2.bitwise_or(red_mask_a, red_mask_b)
+
+        upper_green = numpy.array([136, 255, 255])
+        lower_green = numpy.array([56, 43, 90])
+        self.symbol_green_mask = cv2.inRange(hsv, lower_green, upper_green)
+    
+    # Handle the images coming from the secondary camera
+    def secondary_image_callback(self, msg):
+        image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+        self.secondary_h, self.secondary_w, self.secondary_d = image.shape
+
+        upper_white = numpy.array([360, 20, 255])
+        lower_white = numpy.array([0, 0, 250])
+        self.white_mask = cv2.inRange(hsv, lower_white, upper_white)
+
+        upper_red_a = numpy.array([20, 255, 255])
+        lower_red_a = numpy.array([0, 100, 100])
+        red_mask_a = cv2.inRange(hsv, lower_red_a, upper_red_a)
+
+        upper_red_b = numpy.array([255, 255, 255])
+        lower_red_b = numpy.array([150, 100, 100])
+        red_mask_b = cv2.inRange(hsv, lower_red_b, upper_red_b)
+        self.red_mask = cv2.bitwise_or(red_mask_a, red_mask_b)
+
+        cv2.waitKey(3)
+```
+Here is where the methods are called using callbacks. This is in the main function in line_follower.py
+```python3
+callbacks = Callbacks()
+rospy.Subscriber('/cv_camera/image_raw', Image, callbacks.secondary_image_callback)
+rospy.Subscriber('camera/rgb/image_raw', Image, callbacks.main_image_callback)
+rospy.Subscriber('ar_pose_marker', AlvarMarkers, callbacks.marker_callback)
+rospy.Subscriber("odom", Odometry, callbacks.odometry_callback)
+rospy.Subscriber('joy', Joy, callbacks.controller_callback)
 ```
