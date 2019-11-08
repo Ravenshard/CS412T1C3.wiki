@@ -167,7 +167,7 @@ class Callbacks:
             msg.pose.pose.orientation.z,
             msg.pose.pose.orientation.w
         ])[2]
-        self.heading = (yaw + math.pi) * (180 / math.pi)
+        self.heading = (yaw + math.pi) * (180 / math.pi) # This sets the heading where 0<= self.heading <360
         return
 
     # Handle the button and trigger presses
@@ -196,6 +196,7 @@ class Callbacks:
     
     # Handle the qr-codes/markers detected
     def marker_callback(self, msg):
+        # Check and set if a tag is visible
         valid_marker_ids = range(1, 11)
         if len(msg.markers) > 0:
             for marker in msg.markers:
@@ -211,16 +212,16 @@ class Callbacks:
 
         self.main_h, self.main_w, self.main_d = image.shape
 
+        # Get and set symbol_red_mask to detect red shapes
         upper_red_a = numpy.array([20, 255, 255])
         lower_red_a = numpy.array([0, 200, 60])
         red_mask_a = cv2.inRange(hsv, lower_red_a, upper_red_a)
-
         upper_red_b = numpy.array([255, 255, 255])
         lower_red_b = numpy.array([150, 200, 60])
         red_mask_b = cv2.inRange(hsv, lower_red_b, upper_red_b)
-
         self.symbol_red_mask = cv2.bitwise_or(red_mask_a, red_mask_b)
 
+        # Get and set symbol_green_mask to detect green shapes
         upper_green = numpy.array([136, 255, 255])
         lower_green = numpy.array([56, 43, 90])
         self.symbol_green_mask = cv2.inRange(hsv, lower_green, upper_green)
@@ -232,14 +233,15 @@ class Callbacks:
 
         self.secondary_h, self.secondary_w, self.secondary_d = image.shape
 
+        # Get and set white mask
         upper_white = numpy.array([360, 20, 255])
         lower_white = numpy.array([0, 0, 250])
         self.white_mask = cv2.inRange(hsv, lower_white, upper_white)
 
+        # Get and set red mask
         upper_red_a = numpy.array([20, 255, 255])
         lower_red_a = numpy.array([0, 100, 100])
         red_mask_a = cv2.inRange(hsv, lower_red_a, upper_red_a)
-
         upper_red_b = numpy.array([255, 255, 255])
         lower_red_b = numpy.array([150, 100, 100])
         red_mask_b = cv2.inRange(hsv, lower_red_b, upper_red_b)
