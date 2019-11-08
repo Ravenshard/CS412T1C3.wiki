@@ -132,7 +132,7 @@ class Box1(smach.State):
 ```
 
 ## 5.1 Callbacks class
-Here the class that is used by every state. One instance is created and passed to every state in the beginning. This class only has methods that are called only with a callback. The states just use the instance variables. The comments describe the class. The comments are not in the source code however.
+Here is the class that is used by every state. One instance is created and passed to every state in the beginning. This class only has methods that are called with a callback, and the states just use the calss instance variables. The comments describe the class. The comments are not in the source code however.
 ```python3
 class Callbacks:
     def __init__(self):
