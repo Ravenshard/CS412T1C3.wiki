@@ -1,0 +1,69 @@
+# 1. Purpose
+***
+Line Follow Bot is a node where a turtlebot follows a white line that is in front of it.  If there is no white line in front of it, the robot will not move forward.  Line Follow Bot stops at reds lines that cross over the white line, and sometimes performs one of three special events at these lines.  The three special events will be described later.
+
+# 2. Pre-requisites
+***
+Required: Kobuki Turtlebot, and a ASUS RGB-D sensor
+
+First, make sure you have ROS kinetic installed on your machine, follow the [tutorial](http://wiki.ros.org/kinetic/Installation/Ubuntu) on ROS wiki.
+
+After ROS is installed clone the GitHub repository onto the root of your computer, run the following command line commands:
+
+`cd ~`
+
+`git clone https://github.com/Malcolm1998/CS412T1C2.git`
+
+Once you have downloaded the repo, you will have everything you need to run the program.  The repo also has all the source code for the node.  You do not need to move the folder anywhere special as there is no launch file.
+
+The ASUS camera must be placed a certain way. Place the camera at the usual spot the camera is placed in for most demos and competition. That is in the back of the robot, facing the front of the robot. However, make sure the camera is tilted down so that a tiny row of black from the turtlebot can be seen at the bottom of the video produced by the camera. Lastly, make sure the camera's tilt is anchored as it likes to to tilt up if the robot vibrates.
+
+Lastly the lights should be slightly dimmed from their maximum brightness
+
+# 3. Execution
+***
+You will need at least three terminals to run the program.  There are three more optional programs you can run.  Here are the three commands you will definitely have to run.  
+
+`roslaunch turtlebot_bringup minimal.launch`
+
+`roslaunch turtlebot_bringup 3dsensor.launch`
+
+`./line_follower.py`
+
+In order to run the command `./line_follower.py`, you may need to change the file to be an executable.  If you receive an error running that command, run the follow command.  The below command changes the file to now be executable.
+
+`chmod +x line_follower.py`
+
+
+There are three optional files.  First is roscore, which is the core service of ros.  The second is rviz.  Rviz allows you to see what the robot is seeing.  The last is smach_viewer, which allows you to see the state of the state machine.
+
+`roscore`
+
+`roslaunch turtlebot_rviz_launchers view_robot.launch`
+
+`rosrun smach_viewer smach_viewer.py`
+
+Assuming everything is running, you are now good to go!  Make sure you execute `./line_follower.py` last and when the robot is at the start position of the course, otherwise your turtlebot will take off on you before you're ready!  Make sure to have a seatbelt nearby if your laptop is seated on top of the robot. It is also worth noting that the robot can only do one full lap, but it will attempt and fail to do more. To stop the robot press ctrl-c.
+
+# 4. State Machine
+***
+![Screenshot from 2019-10-17 22-12-41](https://user-images.githubusercontent.com/35471549/67065401-66acd000-f12b-11e9-9549-6609e8845022.png)
+
+The FOLLOW_LINE state and WAIT state that are not in a nested state machine, are used in the default behaviour of the robot, if it does not detect any red lines that represent an event. The program will start on the FOLLOW_LINE state. The FOLLOW_LINE state will make the robot follow the white line until it detects enough red pixels. When it does detect enough red pixels, the robot transfers into the WAIT state. The WAIT state keeps track of and increments the number of red tapes detected. When FOLLOW_LINE goes to the WAIT state, the number of red tapes detected goes up by one, and the robot follows the line a little longer and stops. Depending on the red tap count the robot will either switch back to the FOLLOW_LINE state or to one of the nested state machine events.
+
+## 4.1 Nested State Machine: EVENT_ONE
+
+There are three main states in this nested state machine: ROTATE_LEFT, COUNT, ROTATE_RIGHT. The state machine begins at ROTATE_LEFT, where the robot turns 90 degrees left to face the tubes. The state machine then transitions to COUNT, where the the robot produces a certain amount of sounds based off how many individual red shapes it sees. Then the state machine transitions to ROTATE_RIGHT, where the robot turns 90 degrees right to face the white line. Lasty, the state machine transitions to SUCCESS1
+
+## 4.2 Nested State Machine: EVENT_TWO
+
+There are five main states in this nested state machine: ROTATE_LEFT, FOLLOW, STOP, CHECK, ROTATE_180. The state machine begins at ROTATE_LEFT, where the robot turns 90 degrees left to face the detour white line. The state machine then transitions to FOLLOW, which is exactly the same as FOLLOW_LINE state. The state machine then transitions to STOP, which is also very similar to STOP in the default behaviour. After the robot stops, the robot will be facing the board with shapes. Which means the state machine will transition to CHECK. CHECK makes the robot produce a certain amount of sounds based off how many shapes it sees. CHECK also stores the shape of the green cutout. After checking the state machine then transitions to ROTATE_180, where the robot turns 180 degrees to face the detour line. The state machine then transitions back to FOLLOW, to follow the detour line back to the main line. Then, once again, the state machine transitions to STOP, to stop on the main white line. the state machine, will once again transition to ROTATE_LEFT, so that the robot faces the main white line, putting the robot back on track. Lasty, the state machine transitions to SUCCESS2
+
+## 4.3 Nested State Machine: EVENT_THREE
+
+There are five main states in this nested state machine: ODOM_FOLLOW, ROTATE_LEFT, CHECK, ROTATE_RIGHT.
+The state machine begins at ODOM_FOLLOW. The ODOM_FOLLOW state makes the robot follow the line for a set distance based of the robot's odometer. The state machine then transitions to ROTATE_LEFT, where the robot turns 90 degrees left to face the shape. The state machine then transitions to CHECK, where the robot will make a sound if sees the shape that it saw in event 2. No sound will be made if there is no shape match. The state machine then transitions to ROTATE_RIGHT, where the robot turns 90 degrees right to face the white line again. The state machine will loop back to ODOM_FOLLOW from ROTATE_RIGHT twice running the same states again for the other two shapes. After all the loops have been completed the state machine transitions from ROTATE_RIGHT to SUCCESS3
+
+
+## 4.4 Other Infomation
+DONE, DONE1, DONE2 and DONE3 states are used for ending the program when the user presses ctrl-c. DONE actually ends the program, but DONE1, DONE2, DONE3 stop their respective nested state machine before moving the robot state to DONE. SUCCESS1, SUCCESS2 and SUCCESS3 are used when a nested state machine event is done. The SUCCESS states transitions the state machine to the default FOLLOW_LINE state.
