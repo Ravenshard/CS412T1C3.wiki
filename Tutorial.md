@@ -47,7 +47,7 @@ Assuming everything is running, you are now good to go!  Make sure you execute `
 
 # 4. State Machine
 ***
-![Screenshot from 2019-10-17 22-12-41](https://user-images.githubusercontent.com/35471549/67065401-66acd000-f12b-11e9-9549-6609e8845022.png)
+![competition report 3 state machine](https://user-images.githubusercontent.com/35471549/68450530-a570fb80-01a8-11ea-8bf0-9649381d9e2f.png)
 
 The FOLLOW_LINE state and WAIT state that are not in a nested state machine, are used in the default behaviour of the robot, if it does not detect any red lines that represent an event. The program will start on the FOLLOW_LINE state. The FOLLOW_LINE state will make the robot follow the white line until it detects enough red pixels. When it does detect enough red pixels, the robot transfers into the WAIT state. The WAIT state keeps track of and increments the number of red tapes detected. When FOLLOW_LINE goes to the WAIT state, the number of red tapes detected goes up by one, and the robot follows the line a little longer and stops. Depending on the red tap count the robot will either switch back to the FOLLOW_LINE state or to one of the nested state machine events.
 
