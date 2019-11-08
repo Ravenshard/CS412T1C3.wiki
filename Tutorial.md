@@ -23,28 +23,35 @@ The CV Camera should be clipped onto the top platform of the Kobuki Turtlebot.  
 
 # 3. Execution
 ***
-You will need at least three terminals to run the program.  There are three more optional programs you can run.  Here are the three commands you will definitely have to run.  
+You will need at least seven terminals to run the program. There are three more optional programs you can run. Here are the three commands you will definitely have to run. 
 
-`roslaunch turtlebot_bringup minimal.launch`
+`roslaunch turtlebot_bringup minimal.launch --screen`
 
-`roslaunch turtlebot_bringup 3dsensor.launch`
+`roslaunch ar_track_alvar pr2_indiv.launch cam_image_topic:=/camera/depth-registered/points cam_info_topic:=/camera/rgb/camera_info output_frame:="map" marker_size:=20`
+
+`roslaunch turtlebot_navigation amcl_demo.launch map_file='./map.yaml' rgb_processing:="true" depth_registration:="true" depth_processing:="true"`
+
+`roslaunch turtlebot_rviz_launchers view_navigation.launch`
+
+`rosrun joy joy_node`
+
+`rosrun cv_camera cv_camera_node`
 
 `./line_follower.py`
 
-In order to run the command `./line_follower.py`, you may need to change the file to be an executable.  If you receive an error running that command, run the follow command.  The below command changes the file to now be executable.
+There are two programs that require you be inside the directory of the repository to run properly, they are `./line_follower.py` and `roslaunch turtlebot_navigation`.  Make sure you navigate to the directory in the terminal window.
+In order to run the command `./line_follower.py`, you may need to change the file to be an executable. If you receive an error running that command, run the follow command. The below command changes the file to now be executable.
 
 `chmod +x line_follower.py`
 
 
-There are three optional files.  First is roscore, which is the core service of ros.  The second is rviz.  Rviz allows you to see what the robot is seeing.  The last is smach_viewer, which allows you to see the state of the state machine.
+There are two optional files. First is roscore, which is the core service of ros. The second is smach_viewer, which allows you to see the state of the state machine.
 
 `roscore`
 
-`roslaunch turtlebot_rviz_launchers view_robot.launch`
-
 `rosrun smach_viewer smach_viewer.py`
 
-Assuming everything is running, you are now good to go!  Make sure you execute `./line_follower.py` last and when the robot is at the start position of the course, otherwise your turtlebot will take off on you before you're ready!  Make sure to have a seatbelt nearby if your laptop is seated on top of the robot. It is also worth noting that the robot can only do one full lap, but it will attempt and fail to do more. To stop the robot press ctrl-c.
+It's recommended that you run the programs in the order described above, with the exception being `roscore` and `./line_follower`.  Roscore should always be run first, and `./line_follower` should always be ran last.  Assuming everything is running, you are now good to go! Make sure the robot is at the start position of the course.   Make sure to have a seat belt nearby if your laptop is seated on top of the robot. It is also worth noting that the robot can only do one full lap, but it will attempt and fail to do more. To stop the robot press ctrl-c.  Once you are ready to go, simply press the right trigger on the Logitech controller to start the robot
 
 # 4. State Machine
 ***
