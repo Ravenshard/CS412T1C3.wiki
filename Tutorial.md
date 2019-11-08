@@ -69,3 +69,56 @@ EVENT_FOUR is called after EVENT_TWO has completed and before EVENT_THREE has st
 
 ## 4.4 Other Infomation
 DONE, DONE1, DONE2, DONE3 and DONE4 states are used for ending the program when the user presses ctrl-c. DONE actually ends the program, but DONE1, DONE2, DONE3 and DONE4 stop their respective nested state machine before moving the robot state to DONE. SUCCESS1, SUCCESS2, SUCCESS3 and SUCCESS4 are used when a nested state machine event has been successful. The SUCCESS states transitions the state machine to the default FOLLOW_LINE state.
+
+# 5. Code
+
+## 5.1 Box State
+Here is a one box state from EVENT_FOUR. Each box class/state has very similar code.
+```python3
+class Box1(smach.State):
+    def __init__(self, callbacks):
+        smach.State.__init__(self, outcomes=['box2', 'done4'])
+        self.client = actionlib.SimpleActionClient('move_base', MoveBaseAction)  # Start move base server
+        self.client.wait_for_server() # Wait for move_base server
+        
+        # The block below sets position and orientation which were measured earlier
+        self.target = MoveBaseGoal()
+        self.target.target_pose.header.frame_id = "map"
+        self.target.target_pose.header.stamp = rospy.Time.now()
+        self.target.target_pose.pose.position.x = -1.54587139462
+        self.target.target_pose.pose.position.y = -0.972597373004
+        self.target.target_pose.pose.orientation.x = 0.0
+        self.target.target_pose.pose.orientation.y = 0.0
+        self.target.target_pose.pose.orientation.z = 0.824532695146
+        self.target.target_pose.pose.orientation.w = 0.56581431109
+        
+        self.callbacks = callbacks  # Set callbacks instance used by all states
+        self.led_pub = rospy.Publisher('/mobile_base/commands/led1', Led, queue_size=1)  # Get the led publisher
+
+    def execute(self, userdata):
+        global shutdown_requested
+        
+        # Go to goal position
+        self.client.send_goal(self.target)
+        self.client.wait_for_result()
+        print("Goal reached")
+      
+        # After going to goal position/orientation look for tag/marker and check if the current box is the parking spot set by the controller 
+        if self.callbacks.tag_visible:
+            # If a marker is visible
+            self.led_pub.publish(1)  # turn on green light
+            time.sleep(5)
+            self.led_pub.publish(0)  # turn light off
+        elif self.callbacks.target_box == 1:
+            # If current box is the parking spot set by the controller
+            self.led_pub.publish(3)  # turn on orange light
+            time.sleep(5)
+            self.led_pub.publish(0)  # turn light off
+
+        if shutdown_requested:
+            # If ctrl-C has been pressed stop nested state machine
+            return 'done4'
+        else:
+            # else go to the next box brute force style
+            return 'box2'
+```
