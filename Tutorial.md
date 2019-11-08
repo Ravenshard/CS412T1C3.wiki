@@ -1,12 +1,13 @@
 # 1. Purpose
 ***
-Line Follow Bot is a node where a turtlebot follows a white line that is in front of it.  If there is no white line in front of it, the robot will not move forward.  Line Follow Bot stops at reds lines that cross over the white line, and sometimes performs one of three special events at these lines.  The three special events will be described later.
+Line Follow Bot is a node where a turtlebot follows a circuit of events; there are four events.  The robot follows a white line for events one, two, and three.  For event four, the robot uses a map of the room to find docking stations. The robot will stop at red lines.  The events are described in more detail later on.
 
 # 2. Pre-requisites
 ***
-Required: Kobuki Turtlebot, and a ASUS RGB-D sensor
+Required: Kobuki Turtlebot, a ASUS RGB-D sensor, a USB Camera and a Logitech Controller.
+NOTE: You will need 4 USB ports to run the node.  One fo rthe Turtlebot base, one for the RGB-D sensor, one for the USB Camera, and one for a Logitech Controller
 
-First, make sure you have ROS kinetic installed on your machine, follow the [tutorial](http://wiki.ros.org/kinetic/Installation/Ubuntu) on ROS wiki.
+First, make sure you have ROS kinetic installed on your machine, follow the tutorial on ROS wiki.
 
 After ROS is installed clone the GitHub repository onto the root of your computer, run the following command line commands:
 
@@ -14,11 +15,11 @@ After ROS is installed clone the GitHub repository onto the root of your compute
 
 `git clone https://github.com/Malcolm1998/CS412T1C2.git`
 
-Once you have downloaded the repo, you will have everything you need to run the program.  The repo also has all the source code for the node.  You do not need to move the folder anywhere special as there is no launch file.
+Once you have downloaded the repo, you will have everything you need to run the program. The repo also has all the source code for the node. You do not need to move the folder anywhere special as there is no launch file.
 
 The ASUS camera must be placed a certain way. Place the camera at the usual spot the camera is placed in for most demos and competition. That is in the back of the robot, facing the front of the robot. However, make sure the camera is tilted down so that a tiny row of black from the turtlebot can be seen at the bottom of the video produced by the camera. Lastly, make sure the camera's tilt is anchored as it likes to to tilt up if the robot vibrates.
 
-Lastly the lights should be slightly dimmed from their maximum brightness
+The CV Camera should be clipped onto the top platform of the Kobuki Turtlebot.  The camera should be facing the straight down at the ground.  The base of the Turtlebot should be seen at the bottom of the image.  Tape may be required to hold the camera in place.
 
 # 3. Execution
 ***
